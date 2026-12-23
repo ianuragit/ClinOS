@@ -1,0 +1,10 @@
+<section class="panel">
+<div class="row"><h2>Allergies</h2>
+{% if visit and not visit.completed and not reviewing %}<a class="button quiet" href="{% url 'entry' visit.pk 'allergy' %}">Record allergy</a>{% endif %}</div>
+{% for item in allergies %}{% include "history_item.html" with entry=item kind="allergy" past="Inactive" end_label="Inactivate allergy" %}{% empty %}<p>Allergy status unknown. Verify directly with the patient.</p>{% endfor %}
+</section>
+<section class="panel">
+<div class="row"><h2>Medication history</h2>
+{% if visit and not visit.completed and not reviewing %}<a class="button quiet" href="{% url 'entry' visit.pk 'medication' %}">Record medication</a>{% endif %}</div>
+{% for item in medications %}{% include "history_item.html" with entry=item kind="medication" past="Stopped" end_label="Discontinue medication" %}{% empty %}<p>No medication history recorded.</p>{% endfor %}
+</section>

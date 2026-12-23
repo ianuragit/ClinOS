@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% if visit %}<a href="{% url 'chart' visit.pk %}">← Encounter chart</a>{% else %}<a href="{% url 'profile' patient.pk %}">← Patient profile</a>{% endif %}
+{% include 'identity.html' %}
+{% if kind == "prescription" %}<div class="history-grid">{% include "safety_lists.html" with reviewing=True %}</div>{% endif %}
+{% if kind == "prescription" %}<details class="panel"><summary>Other prescriptions on record</summary>
+{% for rx in prescriptions %}{% if rx.pk != entry.pk %}{% include "history_item.html" with entry=rx kind="prescription" past="Cancelled" reviewing=True %}{% endif %}{% empty %}<p>No previous prescriptions.</p>{% endfor %}</details>{% endif %}
+<section class="panel narrow">
+<h2>{{ title }}</h2>
+{% if kind == "prescription" %}<p class="warning">Simulation only. No dose, allergy or interaction checks. Nothing is transmitted or valid for dispensing.</p>{% endif %}
+{% if entry %}{% include "history_item.html" with reviewing=True %}{% endif %}
+{% if reading %}<p>Original · {{ reading.get_kind_display }} · {{ reading.reading }} · {{ reading.created|date:"Y-m-d H:i:s O" }} · {{ reading.context }}</p><p>This action withdraws the original from current results and keeps it in the audit history.</p>{% endif %}
+{% if visit %}<p>{{ visit.reason }} · {{ visit.created|date:"Y-m-d H:i O" }}</p>{% endif %}
+{% if item %}<p>{{ item.starts|date:"Y-m-d H:i O" }} · {{ item.clinician.username }} · {{ item.get_state_display }}</p>{% endif %}
+{% if conflict %}<p class="error" role="alert">{{ conflict }}</p>
+{% else %}
+{% if action == 'vitals' %}<p>Enter current measurements in the units shown. Leave unmeasured values empty. Saving records final readings at the current time.</p>
+{% elif action == 'complete' %}<p>Completion closes this visit to new measurements. Signed amendments and corrections remain available.</p>
+{% elif action == 'sign' %}<p>Verify the saved draft. Signing preserves this text permanently.</p>
+{% elif action == 'amend' %}<p>Enter the full corrected note and explain the change. All earlier versions will be retained.</p>
+{% endif %}
+{% if action == 'sign' or action == 'complete' %}{% include "note.html" with note=latest %}{% endif %}
+<form method="post" autocomplete="off" class="{{ action }}">{% csrf_token %}{{ form.as_div }}
+<button class="submit">{{ title }}</button></form>
+{% endif %}
+</section>
+{% endblock %}

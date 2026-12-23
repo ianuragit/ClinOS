@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Encounter chart{% endblock %}
+{% block content %}
+<a href="{% url 'profile' patient.pk %}">← Patient profile</a>
+{% include 'identity.html' %}
+<section class="panel">
+<h2>{{ visit.reason }}</h2>
+<p>Started {{ visit.created|date:"Y-m-d H:i O" }} · {{ visit.author.username }}</p>
+{% if visit.completed %}<strong>Completed {{ visit.completed|date:"Y-m-d H:i O" }} · {{ visit.completed_by.username }}</strong>
+{% else %}<strong>In progress</strong>{% endif %}
+</section>
+<section class="panel">
+<div class="row"><h2>Vital signs</h2>
+{% if 'vitals' in actions %}<a class="button quiet" href="{% url 'write' visit.pk 'vitals' %}">Record vital signs</a>{% endif %}</div>
+{% for reading in readings %}
+<article>
+{% if reading.correction %}
+<details><summary>Entered in error · {{ reading.get_kind_display }} · {{ reading.created|date:"Y-m-d H:i:s" }}</summary>
+<p>Withdrawn by {{ reading.correction.author.username }} · {{ reading.correction.created|date:"Y-m-d H:i:s O" }} · {{ reading.correction.reason }}</p>
+{% if reading.correction.replacement_id %}Replacement ID <code>{{ reading.correction.replacement_id }}</code>{% endif %}
+{% elif reading.original_time %}<strong>Corrected · Measured {{ reading.original_time|date:"Y-m-d H:i:s O" }}</strong>{% endif %}
+<div class="row"><strong>{{ reading.get_kind_display }}</strong><strong>{{ reading.reading }}</strong></div>
+<p>{{ reading.created|date:"Y-m-d H:i:s O" }} · {{ reading.author.username }}{% if reading.context %} · {{ reading.context }}{% endif %}</p>
+<details><summary>Observation ID</summary><code>{{ reading.pk }}</code>{% if reading.original_time %}<br>Replaces <code>{{ reading.origin.original_id }}</code>{% endif %}</details>
+{% if reading.correction %}</details>{% else %}
+<div class="tools"><a href="{% url 'correction' visit.pk reading.pk 'replace' %}">Correct reading</a>
+<a href="{% url 'correction' visit.pk reading.pk 'withdraw' %}">Mark entered in error</a></div>
+{% endif %}
+</article>
+{% empty %}<p>No measurements recorded.</p>{% endfor %}
+</section>
+<section class="panel">
+<h2>Clinical note</h2>
+{% if latest %}{% include "note.html" with note=latest %}{% else %}<p>Save a draft, then review and sign it to enable completion.</p>{% endif %}
+<div class="tools">
+{% if 'draft' in actions %}<a class="button quiet" href="{% url 'write' visit.pk 'draft' %}">{% if latest %}Edit draft{% else %}Write draft{% endif %}</a>{% endif %}
+{% if 'draft' in actions and not latest %}<a class="button quiet" href="{% url 'write' visit.pk 'soap' %}">Write SOAP note</a>{% endif %}
+{% if 'sign' in actions %}<a class="button" href="{% url 'write' visit.pk 'sign' %}">Review and sign</a>{% endif %}
+{% if 'amend' in actions %}<a href="{% url 'write' visit.pk 'amend' %}">Amend note</a>{% endif %}
+{% if 'complete' in actions %}<a class="button" href="{% url 'write' visit.pk 'complete' %}">Complete encounter</a>{% endif %}
+</div>
+{% if history %}<details><summary>Previous versions ({{ history|length }})</summary>
+{% for note in history %}{% include "note.html" %}{% endfor %}</details>{% endif %}
+</section>
+{% include "history.html" %}
+{% endblock %}

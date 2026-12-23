@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Patient profile{% endblock %}
+{% block content %}
+<a href="/">← Patients</a>
+{% include 'identity.html' %}
+{% if request.role == 'clinician' %}
+<section class="panel">
+<div class="row"><h2>Encounters</h2><a class="button" href="{% url 'visit' patient.pk %}">+ New encounter</a></div>
+{% for visit in visits %}
+<article><strong dir="auto">{{ visit.reason }}</strong><p>Ambulatory · {% if visit.completed %}Completed{% else %}In progress{% endif %} · {{ visit.created|date:"Y-m-d H:i O" }} · {{ visit.author.username }}</p>
+<a href="{% url 'chart' visit.pk %}">Open chart</a><details><summary>Encounter ID</summary><code>{{ visit.pk }}</code></details></article>
+{% empty %}<p>No encounters recorded at this facility.</p>{% endfor %}
+</section>
+{% endif %}
+{% if request.role == "clinician" %}{% include "history.html" %}{% endif %}
+<section class="panel"><div class="row"><h2>Appointments</h2><a class="button" href="{% url 'book' patient.pk %}">Schedule appointment</a></div>
+{% for item in bookings %}{% include "slot.html" %}{% empty %}<p>No appointments scheduled.</p>{% endfor %}</section>
+{% endblock %}

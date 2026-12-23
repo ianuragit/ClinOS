@@ -1,0 +1,34 @@
+<article>
+<div class="row">
+<strong dir="auto">{{ entry.name }}</strong>
+<span class="state{% if entry.ended %} past{% endif %}">{% if entry.ended %}{{ past }}{% elif kind == "prescription" %}{% if entry.signed %}Signed · Demo only{% else %}Draft{% endif %}{% else %}Active{% endif %}</span>
+</div>
+{% if kind == "diagnosis" %}
+<p>{{ entry.get_verification_display }}{% if entry.onset %} · Onset {{ entry.onset|date:"Y-m-d" }}{% endif %}{% if entry.code %} · {{ entry.system }} {{ entry.code }}{% endif %}</p>
+{{ entry.narrative }}
+{% elif kind == "allergy" %}
+<p>{{ entry.reaction }} · Severity {{ entry.get_severity_display }} · {{ entry.get_verification_display }}</p>
+{% elif kind == "medication" %}
+<p>{{ entry.instructions }} · {{ entry.get_source_display }}</p>
+{% if entry.started %}Started {{ entry.started|date:"Y-m-d" }}{% endif %}
+{% if entry.stopped %}Stopped {{ entry.stopped|date:"Y-m-d" }}{% endif %}
+{% else %}
+<dl class="directions">
+<dt>Strength</dt><dd>{{ entry.strength }}</dd><dt>Dose</dt><dd>{{ entry.dose }}</dd>
+<dt>Route</dt><dd>{{ entry.route }}</dd><dt>Frequency</dt><dd>{{ entry.frequency }}</dd>
+<dt>Duration</dt><dd>{{ entry.duration }}</dd><dt>Quantity</dt><dd>{{ entry.quantity }}</dd>
+<dt>Instructions</dt><dd>{{ entry.instructions }}</dd>
+</dl>
+{% if entry.signed %}<p>Signed by {{ entry.signed_by.username }} · {{ entry.signed|date:"Y-m-d H:i O" }}</p>{% endif %}
+{% endif %}
+<div class="meta">Recorded by {{ entry.author.username }} · {{ entry.created|date:"Y-m-d H:i O" }} · <a href="{% url 'chart' entry.encounter_id %}">Source encounter</a></div>
+{% if entry.ended %}<div class="meta">{{ past }} · {{ entry.end_reason }} · {{ entry.ended_by.username }} · {{ entry.ended|date:"Y-m-d H:i O" }}</div>
+{% elif visit and not reviewing %}
+<div class="tools">
+{% if kind == "prescription" and not entry.signed and entry.author_id == user.pk and entry.encounter_id == visit.pk and not visit.completed %}
+<a href="{% url 'transition' visit.pk kind entry.pk 'sign' %}">Review prescription</a>
+{% endif %}
+{% if not visit.completed or kind == "prescription" %}<a href="{% url 'transition' visit.pk kind entry.pk 'end' %}">{{ end_label }}</a>{% endif %}
+</div>
+{% endif %}
+</article>
