@@ -4,7 +4,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
 from . import exchange, fhir, history, records
-from .forms import Registration, Visit
+from .forms import Registration, WalkIn
 from .models import Audit, Observation, Patient, Request
 from .policy import allowed, audit, error
 from .vitals import VITALS
@@ -74,9 +74,10 @@ def encounter(request, pk):
     patient = records.retrieve(request, Patient, pk, "web")
     if not patient:
         return error(request, 404)
-    form = Visit(patient, request.POST if request.method == "POST" else None)
-    if form.is_valid():
-        records.start_visit(request, form)
+    form = WalkIn(
+        patient, request.user, request.POST if request.method == "POST" else None
+    )
+    if form.is_valid() and records.start_visit(request, form):
         return redirect("profile", pk)
     return render(request, "visit.html", {"form": form, "patient": patient})
 

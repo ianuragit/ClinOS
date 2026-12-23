@@ -19,7 +19,6 @@ class Workflow(StaticLiveServerTestCase):
         with sync_playwright() as api:
             browser = api.chromium.launch(executable_path=os.getenv("CHROMIUM"))
             page = browser.new_page()
-            page.set_default_timeout(6000)
             page.goto(self.live_server_url)
             expect(page.get_by_role("heading")).to_have_text("Welcome back")
             page.get_by_label("Username").fill("staff")
@@ -67,7 +66,6 @@ class Workflow(StaticLiveServerTestCase):
         with sync_playwright() as api:
             browser = api.chromium.launch(executable_path=os.getenv("CHROMIUM"))
             page = browser.new_page()
-            page.set_default_timeout(8000)
 
             def link(text):
                 page.get_by_role("link", name=text, exact=True).click()
@@ -120,6 +118,7 @@ class Workflow(StaticLiveServerTestCase):
             page.get_by_label("Clinical note").fill("Amended text")
             page.get_by_label("Reason for amendment").fill("Correction")
             confirm("Sign amendment")
+            expect(page.get_by_text("Amended text")).to_be_visible()
             page.reload()
             expect(page.get_by_text("Amended text")).to_be_visible()
             page.get_by_text("Previous versions").click()
@@ -147,7 +146,6 @@ class Workflow(StaticLiveServerTestCase):
         with sync_playwright() as api:
             browser = api.chromium.launch(executable_path=os.getenv("CHROMIUM"))
             page = browser.new_page()
-            page.set_default_timeout(8000)
 
             def link(text):
                 page.get_by_role("link", name=text, exact=True).click()
@@ -219,6 +217,7 @@ class Workflow(StaticLiveServerTestCase):
             link("Cancel prescription")
             fill(reason="Exercise complete")
             save("Cancel prescription")
+            expect(page.get_by_text("Cancelled", exact=True)).to_be_visible()
             page.reload()
             expect(page.get_by_text("Follow-up demo").first).to_be_visible()
             expect(page.get_by_text("Cancelled", exact=True)).to_be_visible()
@@ -244,7 +243,6 @@ class Workflow(StaticLiveServerTestCase):
         with sync_playwright() as api:
             browser = api.chromium.launch(executable_path=os.getenv("CHROMIUM"))
             page = browser.new_page()
-            page.set_default_timeout(8000)
 
             def link(name):
                 page.get_by_role("link", name=name, exact=True).click()

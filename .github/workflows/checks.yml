@@ -6,28 +6,38 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
-      - run: |
+      - name: Install dependencies and initialize disposable settings
+        run: |
           python -m pip install -r dev.txt
           playwright install --with-deps chromium
           sh bootstrap.sh
-      - run: |
-          set -a
           . ./.env
-          set +a
+          echo "::add-mask::$SECRET_KEY"
+          echo "SECRET_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+      - name: Formatting and lint
+        run: |
           ruff format --check
           ruff check
-          mypy clinos
+      - name: Type checking
+        run: mypy clinos
+      - name: Django checks and SQLite migrations
+        run: |
           python manage.py check
           python manage.py makemigrations --check
           python manage.py migrate
-          python manage.py test clinos.tests clinos.test_care clinos.test_history clinos.test_coordination clinos.browser
-      - run: |
+      - name: SQLite tests
+        run: python manage.py test clinos
+      - name: Chromium workflows
+        run: python manage.py test clinos.browser
+      - name: Build and migrate PostgreSQL
+        run: |
           docker compose build
           docker compose run --rm web python manage.py migrate
-          docker compose run --rm web python manage.py test clinos.tests clinos.test_care clinos.test_history clinos.test_coordination
+      - name: PostgreSQL tests including concurrent submissions
+        run: docker compose run --rm web python manage.py test clinos

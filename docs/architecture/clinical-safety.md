@@ -5,8 +5,8 @@ All entries await independent clinical review. No clinical go-live is authorized
 | Hazard and cause | Potential harm | Mitigation and verification | Remaining exposure |
 |---|---|---|---|
 | Wrong profile selected by name | Misattributed care | Sticky identity, MRN re-entry and mismatch test | Copying from wrong chart can still pass |
-| Duplicate registration or namesakes | Fragmented or blocked chart | Same name and birth date warning, no automatic merge, identity test | Concurrent submits, Unicode variants and true namesakes need manual resolution |
-| Interrupted save or repeated submission | Missing or duplicate encounter | Atomic write, audit rollback test and reload exercise | No idempotency key or offline recovery |
+| Duplicate registration or namesakes | Fragmented or blocked chart | Facility lock on PostgreSQL, name and birth date check, simultaneous registration test | SQLite concurrency, Unicode variants and true namesakes need manual resolution |
+| Interrupted save or repeated submission | Missing or duplicate encounter | Signed walk-in submission ID, atomic writes and retry tests | Independently opened forms can still create separate encounters. No offline recovery |
 | Unauthorized entry or unclear author | Unreliable record | Role checks, author and time, boundary tests | Stolen sessions and mutable usernames |
 | Open encounter mistaken for complete documentation | Missing context or unsafe decision | Explicit in-progress state and synthetic warning, training walkthrough | Completion does not require all outstanding results to arrive. Review the worklist separately. |
 | Downtime or data loss | Delayed access | Local persistence and backup procedure | Restore drill and downtime workflow pending |

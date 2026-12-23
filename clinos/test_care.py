@@ -357,6 +357,23 @@ class ConcurrentSubmissions(TransactionTestCase):
         with ThreadPoolExecutor(max_workers=2) as workers:
             return sorted(workers.map(submit, self.clients))
 
+    def test_registration_race(self):
+        results = self.race(
+            "/patients/new/", {"name": "Duplicate Example", "birth_date": "1990-05-06"}
+        )
+        self.assertEqual(results, [200, 302])
+        self.assertEqual(Patient.objects.filter(name="Duplicate Example").count(), 1)
+        self.assertEqual(Audit.objects.filter(action="patient.create").count(), 1)
+
+    def test_walk_in_race(self):
+        url = f"/patients/{self.patient.pk}/encounters/new/"
+        submission = self.clients[0].get(url).context["form"].initial["submission"]
+        self.assertEqual(
+            self.race(url, {"reason": "Example", "submission": submission}), [302, 302]
+        )
+        self.assertEqual(Encounter.objects.count(), 1)
+        self.assertEqual(Audit.objects.filter(action="encounter.create").count(), 1)
+
     def test_chart_race(self):
         visit = Encounter.objects.create(
             patient=self.patient, author=self.doctor, reason="Concurrent"

@@ -1,7 +1,9 @@
 from decimal import Decimal
+from uuid import uuid4
 
 from django import forms
 from django.contrib.auth.models import User
+from django.core.signing import BadSignature, Signer
 from django.utils import timezone
 
 from .models import SOAP_FIELDS, Encounter, Patient
@@ -52,6 +54,26 @@ class Visit(Identity, forms.ModelForm):
         model = Encounter
         fields = ["reason"]
         widgets = {"reason": forms.Textarea(attrs={"rows": 3})}
+
+
+class WalkIn(Visit):
+    submission = forms.CharField(widget=forms.HiddenInput)
+
+    def __init__(self, patient, user, *args, **kwargs):
+        super().__init__(patient, *args, **kwargs)
+        self.signer = Signer(
+            salt=f"clinos.walkin.{patient.facility_id}.{patient.pk}.{user.pk}"
+        )
+        if not self.is_bound:
+            self.initial["submission"] = self.signer.sign(str(uuid4()))
+
+    def clean_submission(self):
+        try:
+            return self.signer.unsign(self.cleaned_data["submission"])
+        except BadSignature as exc:
+            raise forms.ValidationError(
+                "Reopen this patient's new encounter form."
+            ) from exc
 
 
 class Booking(Identity):

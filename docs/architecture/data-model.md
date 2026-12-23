@@ -53,3 +53,7 @@ Migration 0004 adds Request, Report and Document. All inherit UUID, actor and cr
 Reports use a unique (order, version) pair and a partial unique constraint for one current version per order. New versions supersede prior rows inside the same transaction. Final receipt closes the request. Acknowledgment is recorded separately against one current report with a reviewer, time and review note. Corrections preserve prior acknowledgments. The worklist shows only current unacknowledged reports and independently lists active requests.
 
 Document bodies are database text, with source, category, document date and import provenance. Withdrawal retains the underlying row, actor, reason and timestamp. Summaries are generated views, without a new stored copy. These operations share encounter revision checks and transaction-bound write audits.
+
+## Registration and walk-in retries
+
+PostgreSQL serializes patient registrations per facility during the duplicate check and insert. SQLite remains a single-developer option. No automatic patient merge occurs. A walk-in form carries a signed encounter UUID bound to the facility, patient and clinician. Retrying the same form and reason returns the existing visit. Changing the reason on a submitted form is rejected. Opening a fresh form starts a distinct visit. Scheduled visits continue to use the appointment state and unique encounter link.

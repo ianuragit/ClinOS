@@ -7,6 +7,7 @@ from .models import (
     Diagnosis,
     Document,
     Encounter,
+    Facility,
     Medication,
     Observation,
     Patient,
@@ -62,6 +63,8 @@ def register(request, form):
     patient = form.save(commit=False)
     patient.facility = request.facility
     patient.author = request.user
+    # Serialize duplicate checks even when no matching patient row exists yet.
+    Facility.objects.select_for_update().get(pk=request.facility.pk)
     if Patient.objects.filter(
         facility=request.facility,
         name__iexact=patient.name,
@@ -80,6 +83,24 @@ def register(request, form):
 
 @transaction.atomic
 def start_visit(request, form, appointment=None):
+    if appointment is None:
+        # The signed form key binds the new UUID to this user and patient.
+        visit, created = Encounter.objects.get_or_create(
+            pk=form.cleaned_data["submission"],
+            patient=form.patient,
+            author=request.user,
+            defaults={"reason": form.cleaned_data["reason"]},
+        )
+        if created:
+            audit(request.user, "encounter.create", visit.pk)
+        elif visit.reason != form.cleaned_data["reason"]:
+            form.add_error(
+                None,
+                "This form was already submitted. Review the patient profile before starting another encounter.",
+            )
+            audit(request.user, "encounter.retry_conflict", visit.pk)
+            return None
+        return visit
     visit = form.save(commit=False)
     visit.patient = form.patient
     visit.appointment = appointment

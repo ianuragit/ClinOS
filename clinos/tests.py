@@ -36,7 +36,41 @@ class Records(TestCase):
         self.patient = Patient.objects.get()
         self.path = f"/patients/{self.patient.pk}/"
         self.new = self.path + "encounters/new/"
-        self.entry = {"reason": "Follow-up", "confirm": self.patient.mrn}
+        self.entry = {
+            "submission": self.client.get(self.new)
+            .context["form"]
+            .initial["submission"],
+            "reason": "Follow-up",
+            "confirm": self.patient.mrn,
+        }
+
+    def test_walk_in_retry(self):
+        for _ in range(2):
+            self.assertRedirects(self.client.post(self.new, self.entry), self.path)
+        changed = {**self.entry, "reason": "Different reason"}
+        self.assertContains(self.client.post(self.new, changed), "already submitted")
+        self.assertEqual(Encounter.objects.get().reason, self.entry["reason"])
+        self.assertEqual(Audit.objects.filter(action="encounter.create").count(), 1)
+        fresh = self.client.get(self.new).context["form"].initial["submission"]
+        self.assertRedirects(
+            self.client.post(self.new, {**changed, "submission": fresh}), self.path
+        )
+        self.assertEqual(Encounter.objects.count(), 2)
+
+    def test_walk_in_form_scope(self):
+        other = Patient.objects.create(
+            author=self.user, facility=self.site, name="Other", birth_date="1990-01-01"
+        )
+        self.assertContains(
+            self.client.post(
+                f"/patients/{other.pk}/encounters/new/",
+                {**self.entry, "confirm": other.mrn},
+            ),
+            "Reopen",
+        )
+        self.client.force_login(assign("colleague", self.site))
+        self.assertContains(self.client.post(self.new, self.entry), "Reopen")
+        self.assertFalse(Encounter.objects.exists())
 
     def test_birth_date(self):
         self.assertFalse(
