@@ -50,3 +50,27 @@ Choose **Write SOAP note** before the first draft. Complete Subjective, Objectiv
 In the original encounter, including a completed one, select **Correct reading** to replace an erroneous value or **Mark entered in error** to withdraw it without replacement. Verify the patient, timestamp and unit. Give a reason and confirm the MRN. Re-enter both values for blood pressure. A replacement retains the original measurement time. Use a new measurement for a later event.
 
 Expand **Entered in error** for the withdrawn value, reason and author. Check the replacement and review any documentation that relied on the old measurement. Signed notes and external copies do not update automatically.
+
+## Diagnostic orders and reports
+
+From an open chart choose **Order lab test** or **Order imaging**. Enter the requested service, indication, priority, destination if known, due date and responsible facility clinician. Verify identity and confirm the MRN. Orders are local records. Nothing is sent to a laboratory, scanner or outside provider.
+
+1. Use **Worklist** to find open requests across the facility. The earliest due dates appear first. Select **Open chart** and verify the patient and order. Cancel an unreported order with a reason if needed.
+2. Choose **Record result**. Transcribe the reporting service, findings and supplied flag. Mark the report preliminary or final. ClinOS does not interpret results. Preliminary reports leave the order open. Final reports complete the request even when acknowledgment is pending.
+3. Open **Worklist** and select **Review result**. Critical flags appear first. Review the source, version and findings. Enter your assessment and next steps, confirm review and submit. Viewing a report alone does not acknowledge it.
+4. When a replacement arrives, add the next preliminary or final version, or use **Correct report** after finalization and explain the correction. Previous reports remain available on the chart. Each new version needs a fresh acknowledgment. Check earlier versions for outstanding concerns.
+5. Record follow-up actions separately. Completing an encounter does not clear pending results. The demo sends no alerts, notifications or escalations. Never rely on it for urgent care.
+
+## Follow-ups and referrals
+
+Select **Create referral** or **Add follow-up** on the originating chart. Specify a responsible clinician, due date, priority and reason. A referral requires a destination. Use **Worklist** to track overdue items. Choose **Complete request** and record the outcome, or cancel with a reason. These records neither book appointments nor send referral letters. They can be added after encounter completion.
+
+## Clinical text documents
+
+Use **Add document** to save a letter, report, demonstration certificate or other clinical text. Supply title, author or source and document date. Enter text or choose one UTF-8 .txt file up to 50,000 bytes. Uploaded content becomes plain text. Original file metadata is discarded. Images, PDFs and office attachments are unsupported. Importing a report does not replace the diagnostic result and acknowledgment workflow.
+
+Use **Read document** to view text or **Download text** for a private copy. To correct a document, withdraw it with a reason and create a new entry. Withdrawal hides its body and blocks subsequent downloads. Existing copies cannot be recalled.
+
+## Printable summary
+
+Open **Printable summary** and verify the patient, visit and generation time. Use **Print summary** for browser printing or Save as PDF. The summary includes current active allergies, encounter diagnoses, current readings, latest signed note, signed uncancelled encounter prescriptions, requests, current reports and a document index. It excludes drafts, withdrawn values, earlier report versions and document bodies. It is generated on demand and can change after corrections. Secure all copies separately.

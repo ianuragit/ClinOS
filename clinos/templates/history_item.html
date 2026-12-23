@@ -1,4 +1,5 @@
 <article>
+<details><summary>Resource ID</summary>{% if kind == "diagnosis" %}Condition{% elif kind == "medication" %}MedicationStatement{% elif kind == "allergy" %}AllergyIntolerance{% elif entry.signed %}MedicationRequest{% else %}Local draft{% endif %} · <code>{{ entry.pk }}</code></details>
 <div class="row">
 <strong dir="auto">{{ entry.name }}</strong>
 <span class="state{% if entry.ended %} past{% endif %}">{% if entry.ended %}{{ past }}{% elif kind == "prescription" %}{% if entry.signed %}Signed · Demo only{% else %}Draft{% endif %}{% else %}Active{% endif %}</span>

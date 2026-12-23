@@ -137,6 +137,10 @@ def chart(request, pk):
             "visit": visit,
             "patient": visit.patient,
             "actions": actions,
+            "orders": visit.request_set.select_related(
+                "owner", "author", "closed_by"
+            ).prefetch_related("report_set__author", "report_set__reviewer"),
+            "documents": visit.document_set.select_related("author", "withdrawn_by"),
             **history.summary(visit.patient),
             "latest": latest,
             "history": notes[1:],

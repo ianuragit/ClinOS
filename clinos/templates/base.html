@@ -10,7 +10,7 @@
 <body>
 {% block shell %}
 <header><div class="bar">{% include 'brand.html' %}<span class="facility">{{ request.facility.name }} · Demo</span>
-{% if request.role == "clinician" or request.role == "reception" %}<nav><a href="/">Patients</a> <a href="{% url 'schedule' %}">Schedule</a></nav>{% endif %}
+{% if request.role == "clinician" or request.role == "reception" %}<nav><a href="/">Patients</a> <a href="{% url 'schedule' %}">Schedule</a>{% if request.role == "clinician" %}<a href="{% url 'worklist' %}">Worklist</a>{% endif %}</nav>{% endif %}
 <div class="account">{{ user.username }} · {{ user.assignment.get_role_display }}</div>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Sign out</button></form></div></header>
 <main>{% block content %}{% endblock %}</main>

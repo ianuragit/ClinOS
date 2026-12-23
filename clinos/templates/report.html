@@ -1,0 +1,16 @@
+<div class="report">
+<strong>{{ report.get_status_display }} · Version {{ report.version }}</strong>
+{% if report.superseded %}<strong> · Superseded</strong>{% endif %}
+<p class="{% if report.flag == 'critical' %}warning{% endif %}">Reported flag · {{ report.get_flag_display }}</p>
+<p>{{ report.source }} · Recorded {{ report.created|date:"Y-m-d H:i O" }} by {{ report.author.username }}</p>
+<div class="prose">{{ report.findings }}</div>
+{% if interactive and not report.superseded %}<details><summary>Resource ID</summary>DiagnosticReport/<code>{{ report.pk }}</code></details>{% endif %}
+{% if report.reason %}<p>Correction · {{ report.reason }}</p>{% endif %}
+{% if report.acknowledged %}
+<p>Acknowledged by {{ report.reviewer.username }} · {{ report.acknowledged|date:"Y-m-d H:i O" }}</p>
+<p>{{ report.review }}</p>
+{% elif not report.superseded %}
+<strong>Awaiting acknowledgment</strong>
+{% if interactive %}<div class="tools"><a href="{% url 'update_work' visit.pk 'ack' report.pk %}">Review result</a></div>{% endif %}
+{% endif %}
+</div>

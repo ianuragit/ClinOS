@@ -3,6 +3,7 @@ from fhir.resources.encounter import Encounter as EncounterResource
 from fhir.resources.observation import Observation as ObservationResource
 from fhir.resources.patient import Patient as PatientResource
 
+from .exchange import ADAPTERS
 from .models import Observation, Patient
 from .vitals import DIASTOLIC, SYSTOLIC, VITALS
 
@@ -50,7 +51,7 @@ def metadata():
                     "mode": "server",
                     "resource": [
                         {"type": kind, "interaction": [{"code": "read"}]}
-                        for kind in ["Patient", "Encounter", "Observation"]
+                        for kind in ["Patient", "Encounter", "Observation", *ADAPTERS]
                     ],
                 }
             ],

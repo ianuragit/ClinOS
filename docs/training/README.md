@@ -20,3 +20,11 @@ Use a fictional record in two open encounters. Record a provisional problem, a r
 1. Draft a fictional prescription. Keep the review form open. In the other encounter record an additional allergy. Submit the old review and expect a conflict. Reopen it, confirm the new history is visible and sign. Check that reported medication use has not changed.
 2. Record a synthetic pulse of 74. Create a SOAP draft, sign and complete the encounter. Replace the pulse with 76 and enter a transcription correction reason. Confirm the original is withdrawn and the corrected reading retains the event time.
 3. Amend the plan and verify both note versions. Cancel the signed prescription. Verify the cancellation reason and absence of external delivery. Inspect the audit log for corresponding actions.
+
+## Orders through review
+
+1. Create synthetic laboratory and radiology requests with different due dates. Confirm they appear on the facility worklist and are inaccessible to reception.
+2. Enter a preliminary report with a fictional critical flag. Verify its priority, then enter a final version. Review the current version and document next steps. Correct the report and confirm the previous acknowledgment remains visible only with its original version.
+3. Record a referral and follow-up. Complete the referral with an outcome. Check that the follow-up remains open. Do not send real requests.
+4. Import a synthetic UTF-8 letter. Check private download, then withdraw the letter. Confirm direct download fails.
+5. Open the printable summary. Verify patient identity, latest report, review state and outstanding follow-up. Check that drafts, earlier findings and the withdrawn letter are omitted.

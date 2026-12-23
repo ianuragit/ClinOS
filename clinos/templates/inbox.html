@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Worklist{% endblock %}
+{% block content %}
+<h1>Clinical worklist</h1>
+<p>{{ request.facility.name }} · All clinicians · {{ today|date:"Y-m-d" }}</p>
+<section class="panel">
+<h2>Awaiting acknowledgment</h2>
+{% for report in pending %}{% with order=report.order %}
+<article>
+<strong>{{ order.encounter.patient.name }} · {{ order.encounter.patient.mrn }}</strong>
+<p>{{ order.title }} · {{ report.get_status_display }} · Version {{ report.version }} · {{ order.owner.username }}</p>
+<div class="row"><strong class="{% if report.flag == 'critical' %}warning{% endif %}">{{ report.get_flag_display }}</strong><a href="{% url 'update_work' order.encounter_id 'ack' report.pk %}">Review result</a></div>
+</article>{% endwith %}
+{% empty %}<p>No current results awaiting review.</p>{% endfor %}
+</section>
+<section class="panel">
+<h2>Open requests</h2>
+{% for order in active %}
+<article>
+<strong>{{ order.encounter.patient.name }} · {{ order.encounter.patient.mrn }}</strong>
+<p>{{ order.get_kind_display }} · {{ order.title }} · {{ order.get_priority_display }} · {{ order.owner.username }}</p>
+<div class="row"><span>{% if order.due < today %}Overdue · {% endif %}{{ order.due|date:"Y-m-d" }}</span><a href="{% url 'chart' order.encounter_id %}">Open chart</a></div>
+</article>
+{% empty %}<p>No open requests.</p>{% endfor %}
+</section>
+{% endblock %}

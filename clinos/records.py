@@ -1,7 +1,19 @@
 from django.db import transaction
 from django.db.models import Q, QuerySet
 
-from .models import Appointment, Encounter, Observation, Patient
+from .models import (
+    Allergy,
+    Appointment,
+    Diagnosis,
+    Document,
+    Encounter,
+    Medication,
+    Observation,
+    Patient,
+    Prescription,
+    Report,
+    Request,
+)
 from .policy import audit
 
 
@@ -21,6 +33,18 @@ def retrieve(request, model, pk, channel):
         rows = Observation.objects.filter(
             encounter__patient__facility=request.facility
         ).select_related("encounter", "correction", "author")
+    elif model is Report:
+        rows = Report.objects.filter(
+            order__encounter__patient__facility=request.facility, superseded=None
+        ).select_related("order__encounter")
+    elif model in (Document, Diagnosis, Allergy, Prescription, Medication, Request):
+        rows = model.objects.filter(
+            encounter__patient__facility=request.facility
+        ).select_related("encounter")
+        if model is Document:
+            rows = rows.filter(withdrawn=None)
+        if model is Prescription:
+            rows = rows.filter(signed__isnull=False)
     elif model in (Encounter, Appointment):
         rows = model.objects.filter(patient__facility=request.facility).select_related(
             "patient"

@@ -3,9 +3,9 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
-from . import fhir, history, records
+from . import exchange, fhir, history, records
 from .forms import Registration, Visit
-from .models import Audit, Observation, Patient
+from .models import Audit, Observation, Patient, Request
 from .policy import allowed, audit, error
 from .vitals import VITALS
 
@@ -134,3 +134,15 @@ def detail(request, pk, model, channel):
             ),
         )
     return JsonResponse(data)
+
+
+@clinical
+@require_safe
+def exchange_read(request, pk, kind):
+    model = exchange.ADAPTERS[kind][0]
+    record = records.retrieve(request, model, pk, "fhir")
+    if not record or (
+        model is Request and (kind == "Task") != (record.kind == "followup")
+    ):
+        return error(request, 404)
+    return fhir_response(exchange.resource(kind, record))

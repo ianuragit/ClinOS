@@ -36,6 +36,11 @@ flowchart TD
     Attest --> Cancel
     Chart --> SOAP --> Sign
     Chart --> Draft --> Sign --> Complete
+    Chart --> Order --> Report --> ReviewResult[Acknowledge current version]
+    Report --> CorrectionReport[Correct report] --> ReviewResult
+    ReviewResult --> FollowUp[Assign follow-up or referral] --> Outcome
+    Chart --> Documents
+    Chart --> Print[Print summary]
     Sign --> Amend
     Complete --> Amend
     Amend --> History

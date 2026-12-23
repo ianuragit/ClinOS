@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a href="{% url 'chart' visit.pk %}">← Encounter chart</a>
+{% include "identity.html" %}
+<section class="panel narrow">
+<h2>{{ title }}</h2>
+<p>{{ visit.reason }} · {{ visit.created|date:"Y-m-d H:i O" }}</p>
+{% if action == "ack" %}
+<strong>{{ item.order.title }} · {{ item.order.indication }}</strong>
+{% include "report.html" with report=item %}
+{% elif item %}
+<strong>{{ item.title }}</strong><p>{{ item.indication }} {{ item.source }} {{ item.destination }}</p>
+{% if action == "result" and item.report_set.first %}{% include "report.html" with report=item.report_set.first %}{% endif %}
+{% endif %}
+{% if conflict %}<p role="alert" class="error">{{ conflict }}</p>
+{% else %}
+<p>Use synthetic data only. This action stays within ClinOS.</p>
+<form method="post" enctype="multipart/form-data" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+<button class="submit">{{ title }}</button></form>
+{% endif %}
+</section>
+{% endblock %}

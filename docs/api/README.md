@@ -18,4 +18,8 @@ Use GET /fhir/r4/Observation/{id} for the equivalent [FHIR resource](../interope
 
 ### Correction handling
 
-Check status before consuming values. The current encounter list omits withdrawn IDs. A direct authorized read of a withdrawn UUID returns HTTP 200 with status entered-in-error and replacement_id (nullable). It omits value, diastolic, unit and context. Invalidate previously stored values and re-read any replacement, which can itself be withdrawn. Clients assuming every 200 response has a measurement must update before using correction workflows. Diagnoses, allergies, medication history, SOAP notes and prescription records are browser-only.
+Check status before consuming values. The current encounter list omits withdrawn IDs. A direct authorized read of a withdrawn UUID returns HTTP 200 with status entered-in-error and replacement_id (nullable). It omits value, diastolic, unit and context. Invalidate previously stored values and re-read any replacement, which can itself be withdrawn. Clients assuming every 200 response has a measurement must update before using correction workflows. Diagnoses, allergies, medication history and signed prescription records have separate [FHIR reads](../interoperability/fhir-mappings.md). SOAP notes remain outside both APIs.
+
+## Additional R4 reads
+
+See the [R4 mapping table](../interoperability/fhir-mappings.md) for the eight additional resource types. The application REST endpoints are unchanged. Authenticated browser routes include /worklist/, /documents/{uuid}/download/ and /encounters/{uuid}/summary/. The summary is HTML with browser print support. There is no unauthenticated export or server-side PDF endpoint.

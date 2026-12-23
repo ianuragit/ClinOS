@@ -10,6 +10,10 @@ erDiagram
     User ||--o{ Appointment : provides
     Appointment o|--o| Encounter : opens
     Patient ||--o{ Encounter : has
+    Encounter ||--o{ Request : initiates
+    Request ||--o{ Report : receives
+    Encounter ||--o{ Document : contains
+    User ||--o{ Request : owns
     Encounter ||--o{ Diagnosis : identifies
     Encounter ||--o{ Allergy : records
     Encounter ||--o{ Medication : reconciles
@@ -41,3 +45,11 @@ Diagnoses, allergies, medications and prescriptions inherit clinician, creation 
 Changes to these lists atomically compare and increment both the acting encounter revision and the patient history revision. This serializes history updates across encounters. Clinical details are never accepted from the browser when signing a stored draft. Failures roll back both revisions.
 
 A correction links a unique original observation to its author, reason and optional unique replacement. The original values remain in the restricted chart. Each replacement carries forward original measurement time, records its own creation time and may itself be withdrawn. No subsequent measurement replaces a reading automatically.
+
+## Diagnostic requests and clinical work
+
+Migration 0004 adds Request, Report and Document. All inherit UUID, actor and creation time. A request belongs to an encounter and has an ordering clinician, assigned clinician, due date, priority and optional destination. Lab and radiology requests can receive reports. Referrals require destinations. Follow-ups and referrals close with explicit outcomes. Cancellation is allowed only while open and before any report.
+
+Reports use a unique (order, version) pair and a partial unique constraint for one current version per order. New versions supersede prior rows inside the same transaction. Final receipt closes the request. Acknowledgment is recorded separately against one current report with a reviewer, time and review note. Corrections preserve prior acknowledgments. The worklist shows only current unacknowledged reports and independently lists active requests.
+
+Document bodies are database text, with source, category, document date and import provenance. Withdrawal retains the underlying row, actor, reason and timestamp. Summaries are generated views, without a new stored copy. These operations share encounter revision checks and transaction-bound write audits.

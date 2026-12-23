@@ -251,3 +251,112 @@ class Prescription(ClinicalEntry):
         User, null=True, on_delete=models.PROTECT, related_name="+"
     )
     reviewed_revision = models.PositiveIntegerField(null=True)
+
+
+class Request(Entry):
+    """Local service requests and reminders. Nothing is transmitted."""
+
+    encounter = models.ForeignKey(Encounter, on_delete=models.PROTECT)
+    kind = models.CharField(
+        max_length=12,
+        choices=[
+            ("lab", "Laboratory"),
+            ("imaging", "Radiology"),
+            ("referral", "Referral"),
+            ("followup", "Follow-up"),
+        ],
+    )
+    title = models.CharField(max_length=160)
+    indication = models.CharField(max_length=600)
+    priority = models.CharField(
+        max_length=12,
+        choices=[("routine", "Routine"), ("urgent", "Urgent"), ("stat", "Immediate")],
+    )
+    destination = models.CharField(max_length=160, blank=True)
+    due = models.DateField()
+    owner = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    state = models.CharField(
+        max_length=12,
+        default="active",
+        choices=[
+            ("active", "Open"),
+            ("completed", "Completed"),
+            ("revoked", "Cancelled"),
+        ],
+    )
+    closed = models.DateTimeField(null=True)
+    closed_by = models.ForeignKey(
+        User, null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    outcome = models.CharField(max_length=600, blank=True)
+
+    @property
+    def diagnostic(self):
+        return self.kind in ("lab", "imaging")
+
+
+class Report(Entry):
+    order = models.ForeignKey(Request, on_delete=models.PROTECT)
+    version = models.PositiveIntegerField()
+    source = models.CharField(max_length=160)
+    findings = models.TextField(max_length=10000)
+    flag = models.CharField(
+        max_length=16,
+        choices=[
+            ("unknown", "Unspecified"),
+            ("normal", "Normal"),
+            ("abnormal", "Abnormal"),
+            ("critical", "Critical"),
+        ],
+    )
+    status = models.CharField(
+        max_length=12,
+        choices=[
+            ("preliminary", "Preliminary"),
+            ("final", "Final"),
+            ("corrected", "Corrected"),
+        ],
+    )
+    reason = models.CharField(max_length=300, blank=True)
+    superseded = models.DateTimeField(null=True)
+    acknowledged = models.DateTimeField(null=True)
+    reviewer = models.ForeignKey(
+        User, null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    review = models.CharField(max_length=600, blank=True)
+
+    class Meta:
+        ordering = ["-version"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order", "version"], name="unique_report_version"
+            ),
+            models.UniqueConstraint(
+                fields=["order"],
+                condition=models.Q(superseded=None),
+                name="current_report",
+            ),
+        ]
+
+
+class Document(Entry):
+    encounter = models.ForeignKey(Encounter, on_delete=models.PROTECT)
+    category = models.CharField(
+        max_length=20,
+        choices=[
+            ("letter", "Referral letter"),
+            ("report", "External report"),
+            ("certificate", "Certificate"),
+            ("other", "Clinical document"),
+        ],
+    )
+    title = models.CharField(max_length=160)
+    source = models.CharField(max_length=160)
+    date = models.DateField()
+    body = models.TextField(max_length=50000)
+    imported = models.BooleanField(default=False)
+    withdrawn = models.DateTimeField(null=True)
+    withdrawn_by = models.ForeignKey(
+        User, null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reason = models.CharField(max_length=300, blank=True)

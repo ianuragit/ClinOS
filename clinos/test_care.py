@@ -446,3 +446,37 @@ class ConcurrentSubmissions(TransactionTestCase):
         self.assertEqual(
             sorted(Encounter.objects.values_list("revision", flat=True)), [0, 1]
         )
+
+    def test_report_review_race(self):
+        from .models import Report, Request
+
+        visit = Encounter.objects.create(
+            patient=self.patient, author=self.doctor, reason="Review"
+        )
+        order = Request.objects.create(
+            encounter=visit,
+            author=self.doctor,
+            owner=self.doctor,
+            title="Synthetic",
+            priority="routine",
+            indication="Demo",
+            due=timezone.localdate(),
+            kind="lab",
+        )
+        report = Report.objects.create(
+            order=order,
+            author=self.doctor,
+            source="Demo",
+            findings="Sample",
+            version=1,
+            status="preliminary",
+            flag="critical",
+        )
+        results = self.race(
+            f"/encounters/{visit.pk}/work/ack/{report.pk}/",
+            {"revision": 0, "review": "Follow up", "verified": True},
+        )
+        self.assertEqual(results, [302, 409])
+        self.assertEqual(
+            Audit.objects.filter(action="coordination.ack", target=report.pk).count(), 1
+        )

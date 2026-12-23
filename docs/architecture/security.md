@@ -21,3 +21,11 @@ See clinos/test_care.py for scope, assignment, rollback, stale submission, signa
 Clinical history changes require a current patient history revision as well as the encounter revision. A new allergy in a separate encounter invalidates an older prescription review. Draft authors sign only in the originating encounter. Reviews require a checkbox and MRN confirmation. Other facility clinicians can cancel with a reason. Correction targets must belong to the URL encounter. See clinos/test_history.py and ConcurrentSubmissions in clinos/test_care.py for permission, replay, rollback and race cases.
 
 Prescription signatures record an application user and timestamp only. The system does not verify prescribing credentials, protect against a compromised operator or validate clinical appropriateness. Independent review is required before any expansion beyond synthetic data.
+
+## Documents, summaries and clinical work
+
+All worklist, chart, download, summary and R4 routes require clinician role and facility scope. Every mutation verifies the patient MRN and encounter revision. Targets must match the encounter. Any assigned clinician at that facility can review a result. Assignment indicates responsibility and does not create an exclusive access rule.
+
+Only text is retained. Imports require a .txt suffix, UTF-8 decoding, nonempty content, a 50,000-byte file limit and control-character checks. The form endpoint also checks declared request length. HTML templates escape document text. Downloads use generated filenames, attachment disposition, plain text, nosniff and no-store. There are no public storage URLs. No malware scanner or binary upload workflow exists. Enforce request limits before Django and deploy quarantine and scanning before expanding file support.
+
+Summary generation is audited. The browser cannot reliably confirm a physical print. Printed pages, downloads and inline FHIR document content fall outside application access controls once copied.

@@ -12,3 +12,8 @@
 | R4 Encounter | GET /fhir/r4/Encounter/{uuid} with completion state | Searches, writes and custom profiles |
 | R4 Observation | GET /fhir/r4/Observation/{uuid} for seven vital sign types | Searches, writes, device and terminology validation |
 | R4 server | GET /fhir/r4/metadata | Bundles, history, SMART, external adapters |
+| Orders and results | Local lab and imaging requests, manually entered reports, corrections and version-specific acknowledgment | External transmission, automated flags, escalation and structured result components |
+| Coordination | Facility worklist, due dates, assigned referrals and follow-ups, completion and cancellation | Reminders, external routing and appointment automation |
+| Documents | Private authored and imported UTF-8 text, withdrawal, browser printing and PDF output | Binary attachments, scanning, OCR and signed PDF archiving |
+| R4 chart history | Condition, AllergyIntolerance, MedicationStatement, MedicationRequest reads | External terminology validation, legal prescribing |
+| R4 work and documents | ServiceRequest, DiagnosticReport, Task and DocumentReference reads | Search, writes, subscriptions and external exchange |

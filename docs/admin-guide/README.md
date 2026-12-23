@@ -21,3 +21,9 @@ Only the assigned clinician may start a scheduled visit. Once started, any clini
 ## Clinical history permissions
 
 The clinician role grants chart-wide history access within a facility. Only the originating clinician can sign a prescription draft. Any clinician in the facility can cancel a prescription with a reason and correct readings in their source encounter. Reception and audit roles cannot read these clinical contents. These demo permissions require local review. Do not interpret a clinician assignment as prescribing authority.
+
+## Managing the worklist
+
+Assign requests to active clinicians at the same facility. Review outstanding work before disabling an account. All facility clinicians can review the shared queue and complete work. The assigned owner remains visible if an account is disabled. Arrange coverage outside the demo. No automated escalation, reminder, reallocation, laboratory connection or referral routing is configured.
+
+Document import accepts plain text only. Treat downloaded files, PDFs and printouts as sensitive. Do not enable public file hosting. Audit events show reads, changes, review and summary generation, without confirming downstream delivery.

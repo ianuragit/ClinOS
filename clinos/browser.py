@@ -228,3 +228,110 @@ class Workflow(StaticLiveServerTestCase):
             browser.close()
         visit.refresh_from_db()
         self.assertIsNotNone(visit.completed)
+
+    def test_coordination(self):
+        from .models import Encounter
+
+        password = secrets.token_urlsafe(24)
+        site = clinic()
+        doctor = assign("reviewer", site, password=password)
+        patient = Patient.objects.create(
+            facility=site, author=doctor, name="Taylor Demo", birth_date="1990-04-10"
+        )
+        visit = Encounter.objects.create(
+            patient=patient, author=doctor, reason="Care coordination"
+        )
+        with sync_playwright() as api:
+            browser = api.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            page = browser.new_page()
+            page.set_default_timeout(8000)
+
+            def link(name):
+                page.get_by_role("link", name=name, exact=True).click()
+
+            def fill(**data):
+                for key, value in data.items():
+                    page.locator("#id_" + key).fill(value)
+
+            def save(name):
+                fill(confirm=patient.mrn)
+                page.get_by_role("button", name=name, exact=True).click()
+
+            def order(label, name):
+                link(label)
+                fill(
+                    title=name,
+                    indication="Demo indication",
+                    due=timezone.localdate().isoformat(),
+                    destination="Example clinic",
+                )
+                page.locator("#id_priority").select_option("urgent")
+                save(label)
+
+            page.goto(self.live_server_url)
+            fill(username="reviewer", password=password)
+            page.get_by_role("button", name="Sign in").click()
+            page.get_by_text(patient.name).click()
+            link("Open chart")
+            order("Order lab test", "Example panel")
+            link("Record result")
+            fill(source="Example lab", findings="Initial report")
+            page.locator("#id_status").select_option("final")
+            page.locator("#id_flag").select_option("critical")
+            save("Record result")
+            link("Worklist")
+            expect(page.get_by_text("Critical", exact=True)).to_be_visible()
+            link("Review result")
+            fill(review="Reviewed in simulation")
+            page.get_by_role("checkbox").check()
+            save("Acknowledge result")
+            expect(page.get_by_text("Reviewed in simulation")).to_be_visible()
+            link("Correct report")
+            fill(
+                source="Example lab", findings="Updated report", reason="Clarification"
+            )
+            page.locator("#id_flag").select_option("abnormal")
+            save("Record result")
+            expect(page.get_by_text("Awaiting acknowledgment")).to_be_visible()
+            order("Order imaging", "Example scan")
+            page.set_viewport_size({"width": 375, "height": 812})
+            order("Create referral", "Example consultation")
+            link("Complete request")
+            fill(outcome="Consultation complete")
+            save("Complete request")
+            order("Add follow-up", "Review later")
+            link("Add document")
+            fill(
+                title="Example letter",
+                source="Demo author",
+                date=timezone.localdate().isoformat(),
+            )
+            page.locator("#id_category").select_option("letter")
+            page.locator("#id_upload").set_input_files(
+                {
+                    "name": "demo.txt",
+                    "mimeType": "text/plain",
+                    "buffer": b"Example body",
+                }
+            )
+            save("Save document")
+            link_text = page.get_by_text("Read document", exact=True)
+            link_text.click()
+            expect(page.get_by_text("Example body")).to_be_visible()
+            self.assertTrue(
+                page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            )
+            link("Printable summary")
+            expect(page.get_by_text("Updated report")).to_be_visible()
+            expect(page.get_by_text("Initial report")).to_have_count(0)
+            expect(page.get_by_text("Example letter", exact=False)).to_be_visible()
+            page.emulate_media(media="print")
+            expect(page.locator("#print")).to_be_hidden()
+            expect(page.get_by_text(patient.name, exact=True)).to_be_visible()
+            pdf = page.pdf(format="A4")
+            self.assertTrue(pdf.startswith(b"%PDF"))
+            self.assertGreater(len(pdf), 5000)
+            browser.close()
+        self.assertTrue(
+            Audit.objects.filter(action="summary.read", target=visit.pk).exists()
+        )

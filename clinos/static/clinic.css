@@ -82,3 +82,17 @@ input,textarea,select {min-width:0;max-width:100%;scroll-margin-top:170px}
 .directions dd {margin:0}
 .warning {background:#fff5dc;color:#73470e;border-left:4px solid #bf8428;padding:14px}
 input[type=checkbox] {display:inline;width:20px;height:20px;vertical-align:middle}
+.report {border-inline-start:3px solid #338477;padding:12px 16px;background:#f2faf8;margin-block:12px}
+.summary h2 {margin-top:24px}
+@media print {
+  header,footer,.screen {display:none}
+  body,main,.summary {background:white;color:black;margin:0;padding:0;border:0;font-size:11pt}
+  .summary h2,.summary h3 {break-after:avoid}
+  .summary p {color:black;orphans:3;widows:3}
+  .summary .report {break-inside:avoid}
+}
+@media print {
+  .summary p,.summary div {overflow-wrap:anywhere}
+  .summary h1 {font-size:20pt}
+  .summary h2 {font-size:14pt}
+}

@@ -1,6 +1,6 @@
 # ClinOS
 
-An outpatient electronic medical record for independent clinics. The synthetic clinic supports registration, scheduling, check-in, walk-in visits, vital signs and corrections, free-text and SOAP notes, diagnoses, allergies, medication history and simulated prescriptions. Signatures are local attestations. Nothing is sent to a pharmacy. Clinicians can retrieve Patient, Encounter and Observation records through REST and FHIR R4. See the [capability matrix](docs/interoperability/capability-matrix.md) and [roadmap](ROADMAP.md).
+An outpatient electronic medical record for independent clinics. The synthetic clinic supports registration, scheduling, check-in, walk-in visits, vital signs and corrections, free-text and SOAP notes, diagnoses, allergies, medication history and simulated prescriptions. Signatures are local attestations. Nothing is sent to a pharmacy. Clinicians can record diagnostic orders, review results, assign follow-ups and referrals, import text documents and print summaries. The read-only API exposes three REST and eleven FHIR R4 resource types. See the [capability matrix](docs/interoperability/capability-matrix.md) and [roadmap](ROADMAP.md).
 
 **Local demonstration only. Use synthetic data.** No clinical validation, compliance certification or production security assessment. Licensing awaits owner review.
 
@@ -30,10 +30,10 @@ Back up the database using the [runbook](docs/deployment/README.md). Rebuild the
 docker compose build web
 docker compose run --rm web python manage.py migrate
 docker compose up -d
-docker compose exec -T web python manage.py test clinos.tests clinos.test_care clinos.test_history
+docker compose exec -T web python manage.py test clinos.tests clinos.test_care clinos.test_history clinos.test_coordination
 ```
 
-Migration 0002 leaves existing encounters open at revision zero with no linked appointment. Migration 0003 adds the patient history and correction tables, leaves previous notes in free-text format and preserves existing observation timestamps. Open an existing patient's chart or use the [training exercise](docs/training/README.md) to walk through a scheduled visit.
+Migration 0002 leaves existing encounters open at revision zero with no linked appointment. Migration 0003 adds the patient history and correction tables, leaves previous notes in free-text format and preserves existing observation timestamps. Migration 0004 adds local requests, report versions and clinical documents. Open an existing patient's chart or use the [training exercise](docs/training/README.md) to walk through a scheduled visit.
 
 ## Guides
 

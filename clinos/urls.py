@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from . import views, workflow
+from . import views, workflow, worklist
 from .models import Encounter, Observation, Patient
 
 urlpatterns = [
@@ -11,6 +11,15 @@ urlpatterns = [
     path("patients/new/", views.register, name="register"),
     path("patients/<uuid:pk>/", views.profile, name="profile"),
     path("patients/<uuid:pk>/encounters/new/", views.encounter, name="visit"),
+    path("worklist/", worklist.inbox, name="worklist"),
+    path("documents/<uuid:pk>/download/", worklist.document, name="download"),
+    path("encounters/<uuid:pk>/summary/", worklist.summary, name="summary"),
+    path("encounters/<uuid:pk>/work/<slug:action>/", worklist.change, name="work"),
+    path(
+        "encounters/<uuid:pk>/work/<slug:action>/<uuid:target>/",
+        worklist.change,
+        name="update_work",
+    ),
     path("schedule/", workflow.schedule, name="schedule"),
     path("patients/<uuid:pk>/book/", workflow.booking, name="book"),
     path(
@@ -47,4 +56,9 @@ for model in (Patient, Encounter, Observation):
                 {"model": model, "channel": "fhir"},
             ),
         ]
+    )
+
+for kind in views.exchange.ADAPTERS:
+    urlpatterns.append(
+        path(f"fhir/r4/{kind}/<uuid:pk>", views.exchange_read, {"kind": kind})
     )

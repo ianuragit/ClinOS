@@ -9,7 +9,7 @@
 | Observation UUID, encounter and patient | Observation.id, encounter.reference and subject.reference |
 | Save time, recorder, optional measurement context | effectiveDateTime, performer.display and note[0].text |
 
-MRNs have deployment-local meaning. Do not match across servers by value. No coded diagnoses, inferred sex, practitioner references, version history or assigning authority URI are emitted.
+MRNs have deployment-local meaning. Do not match across servers by value. Diagnosis names are exported as text. Unverified local codes, inferred sex, practitioner references, version history and assigning authority URIs are omitted.
 
 ## Vital signs
 
@@ -31,3 +31,20 @@ Blood pressure is one 85354-9 panel with systolic and diastolic component quanti
 ### Corrections
 
 A direct read of a withdrawn UUID returns status entered-in-error, dataAbsentReason error and no quantity, component values or context. A replacement has a new UUID, status corrected and the original effectiveDateTime. Its performer display identifies the correcting clinician. Use REST replacement_id to trace a replacement. FHIR history, Provenance resources, notifications and correction searches are unavailable. Clients must refresh cached records before use.
+
+## Additional clinician reads
+
+GET /fhir/r4/{resourceType}/{uuid} uses the same session and facility restrictions as Patient. Use the case-sensitive names below and the resource IDs shown on the chart. Each representation carries patient and encounter references plus a test-data tag. Check /fhir/r4/metadata for the supported read interactions.
+
+| R4 type | Source and interpretation |
+|---|---|
+| Condition | Diagnosis name, provisional or confirmed verification, active or resolved state, optional onset and narrative |
+| AllergyIntolerance | Allergen, reaction, known severity, reported as unconfirmed or confirmed, active or inactive |
+| MedicationStatement | Reported medication, source, directions and dates of use when available |
+| MedicationRequest | Signed simulated prescription only. Includes cancellation state, authored time, instructions and a warning against dispensing. No drafts. |
+| ServiceRequest | Lab, imaging or referral request. Includes category, service, indication, priority, destination when given and due date. |
+| DiagnosticReport | Current report UUID, source, findings, reported flag, preliminary/final/corrected status and basedOn reference to ServiceRequest |
+| Task | Follow-up request, responsible staff display, reason, deadline and requested/completed/cancelled state |
+| DocumentReference | Current document source, category, date, title and inline base64 UTF-8 plain text. Treat the whole response as sensitive. |
+
+Superseded reports, withdrawn documents and unsigned prescriptions return 404. A follow-up UUID is available as Task only. A diagnostic or referral UUID is available as ServiceRequest only. Acknowledgment is a local workflow, independent of report status. No FHIR search, write, history, binary storage, clinical note or acknowledgment endpoint is provided. Test-data tags do not make simulated records suitable for use by clinical systems.

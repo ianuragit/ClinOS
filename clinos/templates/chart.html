@@ -5,6 +5,7 @@
 {% include 'identity.html' %}
 <section class="panel">
 <h2>{{ visit.reason }}</h2>
+<a href="{% url 'summary' visit.pk %}">Printable summary</a>
 <p>Started {{ visit.created|date:"Y-m-d H:i O" }} · {{ visit.author.username }}</p>
 {% if visit.completed %}<strong>Completed {{ visit.completed|date:"Y-m-d H:i O" }} · {{ visit.completed_by.username }}</strong>
 {% else %}<strong>In progress</strong>{% endif %}
@@ -42,5 +43,6 @@
 {% if history %}<details><summary>Previous versions ({{ history|length }})</summary>
 {% for note in history %}{% include "note.html" %}{% endfor %}</details>{% endif %}
 </section>
+{% include "orders.html" %}
 {% include "history.html" %}
 {% endblock %}
