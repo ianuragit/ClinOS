@@ -1,0 +1,7 @@
+Django>=5.2,<5.3
+psycopg[binary]>=3.2,<4
+gunicorn>=23
+whitenoise>=6
+django-axes>=7
+fhir.resources==6.1.0
+pydantic>=1.10.22,<2

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1><section class="panel"><p>Latest 100 events at {{ request.facility.name }}</p>
+{% for event in events %}<article>{{ event.at|date:"Y-m-d H:i:s O" }} · {{ event.actor.username }} · {{ event.action }} <code>{{ event.target|default:"" }}</code></article>{% endfor %}</section>
+{% endblock %}

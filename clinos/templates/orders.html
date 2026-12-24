@@ -1,0 +1,48 @@
+<section class="panel">
+<h2>Orders and follow-up</h2>
+<p>Local records only. Nothing is sent to an outside provider.</p>
+<div class="tools">
+{% if not visit.completed %}
+<a class="button quiet" href="{% url 'work' visit.pk 'lab' %}">Order lab test</a>
+<a class="button quiet" href="{% url 'work' visit.pk 'imaging' %}">Order imaging</a>
+{% endif %}
+<a href="{% url 'work' visit.pk 'referral' %}">Create referral</a>
+<a href="{% url 'work' visit.pk 'followup' %}">Add follow-up</a>
+</div>
+{% for order in orders %}
+<article>
+<div class="row"><strong>{{ order.get_kind_display }} · {{ order.title }}</strong><span class="state">{{ order.get_state_display }}</span></div>
+<p>{{ order.indication }}{% if order.destination %} · {{ order.destination }}{% endif %}</p>
+<p>{{ order.get_priority_display }} · Due {{ order.due|date:"Y-m-d" }} · Assigned to {{ order.owner.username }}</p>
+<p>Created by {{ order.author.username }} · {{ order.created|date:"Y-m-d H:i O" }}</p>
+<details><summary>Resource ID</summary>{% if order.kind == "followup" %}Task{% else %}ServiceRequest{% endif %}/<code>{{ order.pk }}</code></details>
+{% if order.closed %}<p>{{ order.outcome }} · {{ order.closed_by.username }} · {{ order.closed|date:"Y-m-d H:i O" }}</p>{% endif %}
+{% for report in order.report_set.all %}
+{% if report.superseded %}<details><summary>Superseded report · Version {{ report.version }}</summary>{% endif %}
+{% include "report.html" with interactive=True %}
+{% if report.superseded %}</details>{% endif %}
+{% endfor %}
+<div class="tools">
+{% if order.diagnostic and order.state != "revoked" %}<a href="{% url 'update_work' visit.pk 'result' order.pk %}">{% if order.state == 'completed' %}Correct report{% else %}Record result{% endif %}</a>{% endif %}
+{% if order.state == 'active' %}
+{% if not order.diagnostic %}<a href="{% url 'update_work' visit.pk 'finish' order.pk %}">Complete request</a>{% endif %}
+{% if not order.report_set.all %}<a href="{% url 'update_work' visit.pk 'cancel' order.pk %}">Cancel request</a>{% endif %}
+{% endif %}
+</div>
+</article>
+{% empty %}<p>No requests for this encounter.</p>{% endfor %}
+</section>
+<section class="panel">
+<div class="row"><h2>Clinical documents</h2><a class="button quiet" href="{% url 'work' visit.pk 'document' %}">Add document</a></div>
+{% for doc in documents %}
+<article>
+<strong>{{ doc.title }} · {{ doc.get_category_display }}</strong>
+<p>{{ doc.source }} · {{ doc.date|date:"Y-m-d" }} · {% if doc.imported %}Imported{% else %}Entered{% endif %} by {{ doc.author.username }}</p>
+{% if doc.withdrawn %}<p>Withdrawn by {{ doc.withdrawn_by.username }} · {{ doc.reason }}</p>
+{% else %}
+<details><summary>Read document</summary><div class="prose">{{ doc.body }}</div></details>
+<details><summary>Resource ID</summary>DocumentReference/<code>{{ doc.pk }}</code></details>
+<div class="tools"><a href="{% url 'download' doc.pk %}">Download text</a><a href="{% url 'update_work' visit.pk 'withdraw' doc.pk %}">Withdraw document</a></div>
+{% endif %}
+</article>{% empty %}<p>No documents recorded.</p>{% endfor %}
+</section>

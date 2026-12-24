@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Encounter summary{% endblock %}
+{% block content %}
+<div class="row screen"><a href="{% url 'chart' visit.pk %}">← Encounter chart</a><button id="print">Print summary</button></div>
+<section class="panel summary">
+<strong>ClinOS · {{ request.facility.name }} · Synthetic data only</strong>
+<h1>Encounter summary</h1>
+<h2>{{ patient.name }}</h2>
+<p>MRN {{ patient.mrn }} · Born {{ patient.birth_date|date:"Y-m-d" }}</p>
+<p>{{ visit.reason }} · {{ visit.author.username }} · {{ visit.created|date:"Y-m-d H:i O" }}</p>
+<p>{% if visit.completed %}Completed {{ visit.completed|date:"Y-m-d H:i O" }} by {{ visit.completed_by.username }}{% else %}In progress · Incomplete summary{% endif %}</p>
+<h2>Active allergies at printing</h2>
+{% for allergy in allergies %}<p>{{ allergy.name }} · {{ allergy.reaction }} · {{ allergy.get_severity_display }} · {{ allergy.get_verification_display }}</p>{% empty %}<p>No active entries. Verify allergy status.</p>{% endfor %}
+<h2>Encounter diagnoses</h2>
+{% for dx in visit.diagnosis_set.all %}<p>{{ dx.name }} · {{ dx.get_verification_display }} {% if dx.ended %}· Resolved{% endif %}</p>{% empty %}<p>None recorded.</p>{% endfor %}
+<h2>Vital signs</h2>
+{% for reading in readings %}<p>{{ reading.get_kind_display }} · {{ reading.reading }} · {{ reading.status }} · {{ reading.original_time|default:reading.created|date:"Y-m-d H:i O" }}</p>{% empty %}<p>No current readings.</p>{% endfor %}
+<h2>Clinical note</h2>
+{% if note %}{% include "note.html" %}{% else %}<p>No signed note.</p>{% endif %}
+<h2>Signed prescriptions · Invalid for dispensing</h2>
+{% for rx in prescriptions %}<p>{{ rx.name }} · {{ rx.strength }} · {{ rx.dose }} · {{ rx.route }} · {{ rx.frequency }} · {{ rx.duration }} · {{ rx.quantity }} · {{ rx.instructions }}</p>{% empty %}<p>None recorded.</p>{% endfor %}
+<h2>Orders and follow-up</h2>
+{% for order in orders %}
+<article>
+<strong>{{ order.get_kind_display }} · {{ order.title }} · {{ order.get_state_display }}</strong>
+<p>{{ order.destination }} · {{ order.indication }} · {{ order.owner.username }} · Due {{ order.due|date:"Y-m-d" }} · {{ order.outcome }}</p>
+{% for report in order.report_set.all %}{% if not report.superseded %}{% include "report.html" %}{% endif %}{% endfor %}
+</article>
+{% empty %}<p>None recorded.</p>{% endfor %}
+<h2>Document index</h2>
+{% for doc in documents %}<p>{{ doc.title }} · {{ doc.source }} · {{ doc.date|date:"Y-m-d" }}</p>{% empty %}<p>None recorded.</p>{% endfor %}
+<p>Generated {{ generated|date:"Y-m-d H:i:s O" }} by {{ user.username }} · Verify against the current chart.</p>
+</section>
+<script src="/static/print.js"></script>
+{% endblock %}

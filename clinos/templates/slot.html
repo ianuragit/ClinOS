@@ -1,0 +1,12 @@
+<article class="row">
+<div>
+{% if show_patient %}<a href="{% url 'profile' item.patient_id %}"><strong dir="auto">{{ item.patient.name }}</strong></a> · <code>{{ item.patient.mrn }}</code><br>{% endif %}
+<strong>{{ item.starts|date:"Y-m-d H:i O" }}</strong> · {{ item.clinician.username }}
+<div class="meta">{{ item.get_state_display }}{% if item.checked_in %} · Arrival {{ item.checked_in|date:"Y-m-d H:i" }}{% endif %}</div>
+</div>
+<div class="tools">
+{% if item.state == 'booked' %}<a href="{% url 'appointment' item.pk 'check-in' %}">Check in</a>{% endif %}
+{% if item.state == 'waiting' and item.clinician_id == user.pk and request.role == 'clinician' %}<a class="button" href="{% url 'appointment' item.pk 'start' %}">Start scheduled encounter</a>{% endif %}
+{% if item.state == 'booked' or item.state == 'waiting' %}<a href="{% url 'appointment' item.pk 'cancel' %}">Cancel appointment</a>{% endif %}
+</div>
+</article>

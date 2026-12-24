@@ -1,0 +1,8 @@
+<article>
+<strong>{{ note.get_state_display }} · Version {{ note.version }}</strong>
+<p>{{ note.author.username }} · {{ note.created|date:"Y-m-d H:i:s O" }}</p>
+{% if note.rationale %}<p>Amendment reason · {{ note.rationale }}</p>{% endif %}
+{% if note.soap %}<h3>SOAP note</h3>{% for label,text in note.sections %}<strong>{{ label|title }}</strong><p class="prose" dir="auto">{{ text }}</p>{% endfor %}{% else %}
+<div class="prose" dir="auto">{{ note.body }}</div>
+{% endif %}
+</article>

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}New encounter{% endblock %}
+{% block content %}
+<a href="{% url 'profile' patient.pk %}">← Patient profile</a>
+{% include 'identity.html' %}
+<section class="panel narrow"><h2>New encounter</h2>
+<p>Check name, birth date and MRN before saving. Entries cannot be edited.</p>
+<form method="post" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+<button class="submit">Start encounter</button></form></section>
+{% endblock %}

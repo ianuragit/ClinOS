@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row"><h1>Patients</h1><a class="button" href="{% url 'register' %}">+ Register patient</a></div>
+<section class="panel">
+<form method="post" role="search" class="row">{% csrf_token %}
+<input type="search" aria-label="Search by name or medical record number" name="q" maxlength="150" placeholder="Name or medical record number" value="{{ term }}"><button>Search</button>{% if term %}<a href="/">Clear</a>{% endif %}
+</form>
+<div class="record labels"><span>Full name</span><span>Date of birth</span><span>Medical record number</span></div>
+{% for p in page %}
+<a class="record" href="{% url 'profile' p.pk %}"><strong dir="auto">{{ p.name }}</strong><span>{{ p.birth_date|date:"Y-m-d" }}</span><code>{{ p.mrn }}</code></a>
+{% empty %}<p>No patients found. Check the spelling or register a new patient.</p>{% endfor %}
+{% if page.has_other_pages %}
+<form class="row" method="post">{% csrf_token %}<input type="hidden" name="q" value="{{ term }}">
+{% if page.has_previous %}<button name="page" value="{{ page.previous_page_number }}">Previous</button>{% endif %}
+Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<button name="page" value="{{ page.next_page_number }}">Next</button>{% endif %}</form>
+{% endif %}
+</section>
+{% endblock %}

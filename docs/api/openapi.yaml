@@ -1,0 +1,123 @@
+openapi: 3.0.3
+info:
+  title: ClinOS record reads
+  version: 1.2.0
+security:
+  - session: []
+paths:
+  /api/v1/patients/{id}/:
+    get:
+      operationId: readPatient
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Patient in assigned facility
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+        '401': {$ref: '#/components/responses/error'}
+        '403': {$ref: '#/components/responses/error'}
+        '404': {$ref: '#/components/responses/error'}
+  /api/v1/encounters/{id}/:
+    get:
+      operationId: readEncounter
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Ambulatory encounter in assigned facility
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Encounter'
+        '401': {$ref: '#/components/responses/error'}
+        '403': {$ref: '#/components/responses/error'}
+        '404': {$ref: '#/components/responses/error'}
+  /api/v1/observations/{id}/:
+    get:
+      operationId: readObservation
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Vital sign or withdrawal in assigned facility
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+        '401': {$ref: '#/components/responses/error'}
+        '403': {$ref: '#/components/responses/error'}
+        '404': {$ref: '#/components/responses/error'}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: sessionid}
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    error:
+      description: Login required, forbidden or unavailable
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: {type: integer, enum: [401, 403, 404]}
+  schemas:
+    Patient:
+      type: object
+      required: [id, created, name, birth_date, mrn]
+      properties:
+        id: {type: string, format: uuid}
+        created: {type: string, format: date-time}
+        name: {type: string, maxLength: 150}
+        birth_date: {type: string, format: date}
+        mrn: {type: string, pattern: '^[0-9A-F]{12}$'}
+    Encounter:
+      type: object
+      required: [id, created, patient_id, reason, completed, observation_ids]
+      properties:
+        id: {type: string, format: uuid}
+        created: {type: string, format: date-time}
+        patient_id: {type: string, format: uuid}
+        reason: {type: string, maxLength: 200}
+        completed: {type: string, format: date-time, nullable: true}
+        observation_ids:
+          type: array
+          items: {type: string, format: uuid}
+    Observation:
+      type: object
+      required: [id, created, effective, encounter_id, kind, status]
+      oneOf:
+        - required: [value, diastolic, unit, context]
+          properties:
+            status: {type: string, enum: [final, corrected]}
+        - required: [replacement_id]
+          properties:
+            status: {type: string, enum: [entered-in-error]}
+          not:
+            anyOf:
+              - required: [value]
+              - required: [diastolic]
+              - required: [unit]
+              - required: [context]
+      properties:
+        id: {type: string, format: uuid}
+        created: {type: string, format: date-time}
+        encounter_id: {type: string, format: uuid}
+        effective: {type: string, format: date-time}
+        status: {type: string, enum: [final, corrected, entered-in-error]}
+        replacement_id: {type: string, format: uuid, nullable: true}
+        kind: {type: string, enum: [pulse, respirations, saturation, temperature, height, weight, pressure]}
+        value:
+          type: string
+          description: Decimal measurement. For pressure this is systolic.
+        diastolic: {type: integer, nullable: true}
+        unit: {type: string, enum: ['/min', '%', Cel, cm, kg, 'mm[Hg]']}
+        context: {type: string, maxLength: 150}

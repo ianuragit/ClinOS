@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Register patient{% endblock %}
+{% block content %}
+<a href="/">← Patients</a>
+<section class="panel narrow"><h1>Register patient</h1><p>Use fictional details only. Search for existing records first.</p>
+<form method="post" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+<button class="submit">Register patient</button></form></section>
+{% endblock %}

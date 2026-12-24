@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Schedule{% endblock %}
+{% block content %}
+<h1>Schedule</h1>
+<p>{{ request.facility.name }} · {{ zone }} · 30-minute appointments</p>
+<a href="/">Choose a patient to book an appointment</a>
+<section class="panel">
+<h2>Waiting room</h2>
+{% for item in queue %}{% include "slot.html" with show_patient=True %}{% empty %}<p>No patients waiting.</p>{% endfor %}
+</section>
+<section class="panel">
+<h2>Appointments · {{ day|date:"Y-m-d" }}</h2>
+<form method="get" class="tools">{{ form.as_div }}<button>View day</button></form>
+{% for item in bookings %}{% include "slot.html" with show_patient=True %}{% empty %}<p>No appointments on this date.</p>{% endfor %}
+</section>
+{% endblock %}

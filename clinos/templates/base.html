@@ -1,0 +1,19 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Patients{% endblock %} · ClinOS</title>
+<link rel="stylesheet" href="{% static 'clinic.css' %}">
+</head>
+<body>
+{% block shell %}
+<header><div class="bar">{% include 'brand.html' %}<span class="facility">{{ request.facility.name }} · Demo</span>
+{% if request.role == "clinician" or request.role == "reception" %}<nav><a href="/">Patients</a> <a href="{% url 'schedule' %}">Schedule</a>{% if request.role == "clinician" %}<a href="{% url 'worklist' %}">Worklist</a>{% endif %}</nav>{% endif %}
+<div class="account">{{ user.username }} · {{ user.assignment.get_role_display }}</div>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Sign out</button></form></div></header>
+<main>{% block content %}{% endblock %}</main>
+<footer>Synthetic records only · Do not enter real patient information</footer>
+{% endblock %}
+</body></html>

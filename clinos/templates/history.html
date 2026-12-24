@@ -1,0 +1,16 @@
+<h2 class="history-title">Patient history</h2>
+<p>Across all encounters at this facility</p>
+<div class="history-grid">
+{% include "safety_lists.html" %}
+<section class="panel">
+<div class="row"><h2>Diagnoses</h2>
+{% if visit and not visit.completed %}<a class="button quiet" href="{% url 'entry' visit.pk 'diagnosis' %}">Add diagnosis</a>{% endif %}</div>
+{% for item in problems %}{% include "history_item.html" with entry=item kind="diagnosis" past="Resolved" end_label="Resolve diagnosis" %}{% empty %}<p>No diagnoses recorded.</p>{% endfor %}
+</section>
+<section class="panel">
+<div class="row"><h2>Prescriptions</h2>
+{% if visit and not visit.completed %}<a class="button quiet" href="{% url 'entry' visit.pk 'prescription' %}">Draft prescription</a>{% endif %}</div>
+<p>Simulation only · Invalid for dispensing</p>
+{% for item in prescriptions %}{% include "history_item.html" with entry=item kind="prescription" past="Cancelled" end_label="Cancel prescription" %}{% empty %}<p>No prescriptions recorded.</p>{% endfor %}
+</section>
+</div>
